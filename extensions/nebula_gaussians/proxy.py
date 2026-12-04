@@ -1,8 +1,10 @@
 import bpy
 from bpy.app.handlers import persistent
 
-KEY = "viewport_proxy_sync"
 GROUP = "Viewport Camera"
+
+# kept here rather than in driver_namespace, which blender wipes on every file load
+state = None
 
 
 def slots():
@@ -28,7 +30,6 @@ def ensure():
 def sync():
 	r3d = bpy.context.region_data
 	space = bpy.context.space_data
-	state = bpy.app.driver_namespace.get(KEY)
 	if r3d is None or state is None:
 		return
 
@@ -58,23 +59,24 @@ def sync():
 
 
 def enable():
+	global state
 	disable()
-	bpy.app.driver_namespace[KEY] = {
+	state = {
 		"handle": bpy.types.SpaceView3D.draw_handler_add(sync, (), 'WINDOW', 'POST_VIEW'),
 		"last": {},
 	}
 
 
 def disable():
-	state = bpy.app.driver_namespace.pop(KEY, None)
+	global state
 	if state:
 		bpy.types.SpaceView3D.draw_handler_remove(state["handle"], 'WINDOW')
+	state = None
 
 
 @persistent
 def on_load(_):
 	ensure()
-	state = bpy.app.driver_namespace.get(KEY)
 	if state:
 		state["last"].clear()
 
