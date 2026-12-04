@@ -1,2 +1,6 @@
 *.blend1
 export/
+*.blend@
+__pycache__/
+*.py[cod]
+extensions/**/*.zip
