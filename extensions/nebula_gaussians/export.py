@@ -6,8 +6,6 @@ from bpy.props import EnumProperty, IntProperty
 from bpy_extras.io_utils import ExportHelper
 from mathutils import Euler, Matrix
 
-# the splat material draws size as 4 sigma
-SIGMA = 0.25
 SH_C0 = 0.28209479177387814
 GEOMETRY = {'MESH', 'CURVE', 'CURVES', 'SURFACE', 'FONT', 'META', 'POINTCLOUD', 'VOLUME', 'GREASEPENCIL'}
 
@@ -65,19 +63,19 @@ def gather(obj, depsgraph, to_world):
 	n = len(pc.points)
 	attrs = pc.attributes
 
-	if "size" in attrs:
-		size = read(attrs["size"], "vector", 3, n)
+	if "scale" in attrs:
+		sigma = read(attrs["scale"], "vector", 3, n)
 	elif "radius" in attrs:
-		size = np.repeat(read(attrs["radius"], "value", 1, n)[:, None], 3, 1)
+		sigma = np.repeat(read(attrs["radius"], "value", 1, n)[:, None], 3, 1)
 	else:
-		size = np.ones((n, 3), np.float32)
+		sigma = np.ones((n, 3), np.float32)
 
 	M = np.array(to_world @ obj.matrix_world)
 	pos = read(attrs["position"], "vector", 3, n) @ M[:3, :3].T + M[:3, 3]
 
 	# transform the covariance rather than the axes, so non uniform scale and mirroring stay correct
 	R = rotations(orientations(attrs, n))
-	cov = np.einsum('nij,nj,nkj->nik', R, (size * SIGMA) ** 2, R)
+	cov = np.einsum('nij,nj,nkj->nik', R, sigma ** 2, R)
 	cov = M[:3, :3] @ cov @ M[:3, :3].T
 	var, axes = np.linalg.eigh(cov)
 	axes[np.linalg.det(axes) < 0, :, 0] *= -1

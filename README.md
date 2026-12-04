@@ -14,7 +14,7 @@ The `extensions/nebula_gaussians` folder is a Blender extension (5.3+) that hand
 Gaussians in Blender are simply point cloud data with custom attributes matching the 3DGS ply format (without spherical harmonics for now):
 
 - `color`, color with alpha as opacity
-- `size`, the extent along each local axis (the splat shader treats this as 4 sigma)
+- `scale`, the standard deviation (sigma) along each local axis, same as 3DGS and Blender's own gaussian splats
 - `orientation`, a quaternion
 - `normal`
 
@@ -44,7 +44,7 @@ File → Export → **Gaussian Splatting PLY** writes every visible gaussian poi
 
 ## Quirks
 
-Because this is using geometry nodes, gaussians are billboarded cards so Blender can render them like mesh particles.
+Because this is using geometry nodes, gaussians are billboarded cards so Blender can render them like mesh particles. Each card reaches out to 3 sigma, like other splat renderers.
 
 This means all processing for gaussians is done on CPU except for rendering them, despite being instanced. This is unavoidable as long as Geometry Nodes calculates on CPU.
 
